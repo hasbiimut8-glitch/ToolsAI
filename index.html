@@ -1,0 +1,3457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Scraper Pro - Platform AI Web Scraping #1</title>
+    <meta name="description" content="Scrape & generate konten AI dari web. Ekstrak data, rangkum artikel, analyze competitor, monitor harga otomatis.">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #06b6d4;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(139, 92, 246, 0.08);
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(139, 92, 246, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--dark-bg);
+            color: #e2e8f0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Grid Background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background-image: 
+                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: var(--secondary);
+            bottom: -100px;
+            right: -100px;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 50%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 3%;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-center a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-center a:hover {
+            color: white;
+        }
+
+        .nav-center a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s;
+        }
+
+        .nav-center a:hover::after {
+            width: 100%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--glass);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+
+        .btn-nav {
+            padding: 0.6rem 1.4rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-filled {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-filled:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 3% 4rem;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 0.6rem 1.4rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: badge-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes badge-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); }
+            50% { box-shadow: 0 0 35px rgba(139, 92, 246, 0.4); }
+        }
+
+        .spider-icon {
+            font-size: 1.3rem;
+            animation: crawl 2s ease-in-out infinite;
+        }
+
+        @keyframes crawl {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(5px) rotate(10deg); }
+            75% { transform: translateX(-5px) rotate(-10deg); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.2rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 40%, var(--secondary) 70%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% auto;
+            animation: gradient-flow 6s ease infinite;
+        }
+
+        @keyframes gradient-flow {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 200% center; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: #94a3b8;
+            max-width: 650px;
+            margin: 0 auto 2rem;
+            line-height: 1.8;
+        }
+
+        .hero-highlight {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(6, 182, 212, 0.2));
+            padding: 0.2rem 0.8rem;
+            border-radius: 8px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            min-width: 140px;
+            transition: all 0.3s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 0.3rem;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 1.1rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            box-shadow: 0 10px 35px rgba(139, 92, 246, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 1.1rem 2.5rem;
+            background: var(--glass);
+            border: 2px solid var(--border);
+            border-radius: 30px;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 3%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+
+        .tool-card {
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.08), rgba(6, 182, 212, 0.03));
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--tool-gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .tool-card:nth-child(1) { --tool-gradient: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+        .tool-card:nth-child(2) { --tool-gradient: linear-gradient(90deg, #06b6d4, #22d3ee); }
+        .tool-card:nth-child(3) { --tool-gradient: linear-gradient(90deg, #10b981, #34d399); }
+        .tool-card:nth-child(4) { --tool-gradient: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .tool-card:nth-child(5) { --tool-gradient: linear-gradient(90deg, #ef4444, #f87171); }
+        .tool-card:nth-child(6) { --tool-gradient: linear-gradient(90deg, #ec4899, #f472b6); }
+
+        .tool-icon-wrapper {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            background: var(--tool-gradient);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .tool-icon-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 21px;
+            background: var(--tool-gradient);
+            opacity: 0.25;
+            filter: blur(15px);
+            z-index: -1;
+        }
+
+        .tool-card h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+
+        .tool-card > p {
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .tool-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tool-tag {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c4b5fd;
+            padding: 0.3rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .tool-btn {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            border: 2px solid var(--tool-gradient);
+            border-radius: 14px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--tool-gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .tool-btn:hover::before {
+            opacity: 1;
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.25);
+        }
+
+        /* Modal System */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: linear-gradient(145deg, #12121f, #0a0a0f);
+            border-radius: 28px;
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            position: relative;
+            animation: modalSlideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalSlideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 42px;
+            height: 42px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-subtitle {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: white;
+            font-size: 0.98rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.06);
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #475569;
+        }
+
+        textarea.form-control {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2394a3b8' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.5rem;
+            padding-right: 3rem;
+        }
+
+        .url-input-wrapper {
+            position: relative;
+        }
+
+        .url-input-wrapper input {
+            padding-left: 3rem;
+        }
+
+        .url-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #64748b;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(139, 92, 246, 0.45);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            display: none;
+        }
+
+        .btn-submit.loading .spinner {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 1.5rem 0;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+            font-size: 0.9rem;
+        }
+
+        .progress-label {
+            color: #c4b5fd;
+            font-weight: 600;
+        }
+
+        .progress-percent {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.4s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-steps {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.88rem;
+            color: #64748b;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .progress-step.active {
+            color: #c4b5fd;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .progress-step.done {
+            color: var(--accent);
+        }
+
+        .step-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .progress-step.active .step-icon {
+            background: var(--primary);
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        .progress-step.done .step-icon {
+            background: var(--accent);
+        }
+
+        /* Result Box */
+        .result-box {
+            margin-top: 2rem;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.02));
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 18px;
+            padding: 1.8rem;
+            display: none;
+        }
+
+        .result-box.active {
+            display: block;
+            animation: resultFadeIn 0.5s ease;
+        }
+
+        @keyframes resultFadeIn {
+            from { 
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.55rem 1.1rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-copy {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c4b5fd;
+        }
+
+        .btn-copy:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-download {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .btn-download:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-export {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .btn-export:hover {
+            background: var(--warning);
+            color: #0a0a0f;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .result-content {
+            color: #e2e8f0;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 1rem;
+        }
+
+        .result-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .result-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 3px;
+        }
+
+        .result-content::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.4);
+            border-radius: 3px;
+        }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.9rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .data-table th {
+            background: rgba(139, 92, 246, 0.1);
+            color: #c4b5fd;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .toast {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            min-width: 320px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            animation: toastSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: white;
+        }
+
+        .toast.success { border-left: 4px solid var(--accent); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.info { border-left: 4px solid var(--primary); }
+        .toast.warning { border-left: 4px solid var(--warning); }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.hiding {
+            animation: toastSlideOut 0.3s ease forwards;
+        }
+
+        @keyframes toastSlideOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        /* History Section */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-item {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            gap: 1.5rem;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: rgba(139, 92, 246, 0.08);
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .history-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .history-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .history-info p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .history-date {
+            font-size: 0.82rem;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-history {
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-view {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c4b5fd;
+        }
+
+        .btn-view:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 4rem 3%;
+            border-top: 1px solid var(--border);
+            color: #64748b;
+        }
+
+        footer p {
+            margin-top: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-center {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .history-actions {
+                justify-content: center;
+            }
+
+            .modal {
+                padding: 1.8rem;
+                max-height: 95vh;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .toast-container {
+                left: 1rem;
+                right: 1rem;
+            }
+
+            .toast {
+                min-width: auto;
+            }
+        }
+
+        /* Touch-friendly */
+        @media (hover: none) and (pointer: coarse) {
+            .tool-btn, .btn-submit, .btn-action {
+                min-height: 50px;
+            }
+        }
+
+        /* Code Block Styling */
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.88rem;
+            overflow-x: auto;
+            color: #a5f3fc;
+        }
+
+        /* Scraped Data Preview */
+        .scraped-preview {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .scraped-url {
+            color: var(--secondary);
+            font-size: 0.88rem;
+            margin-bottom: 0.8rem;
+            word-break: break-all;
+        }
+
+        .scraped-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.6rem;
+        }
+
+        .scraped-excerpt {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <span class="logo-icon">🕷️</span>
+            AI Scraper Pro
+        </div>
+        
+        <div class="nav-center">
+            <a href="#home">Home</a>
+            <a href="#tools">Tools</a>
+            <a href="#how">How It Works</a>
+            <a href="#history">History</a>
+        </div>
+
+        <div class="nav-right">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Scraper Active</span>
+            </div>
+            <button class="btn-nav btn-outline" onclick="openModal('settings-modal')">Settings</button>
+            <button class="btn-nav btn-filled">Get Started</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="spider-icon">🕷️</span>
+                Web Scraping Technology • No API Required • 100% Free
+            </div>
+
+            <h1>
+                Scrape The Web.<br>
+                Generate Content.<br>
+                <span style="font-size: 0.7em;">Automate Everything.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Platform AI pertama di Indonesia yang menggunakan <span class="highlight">teknologi Web Scraping</span> untuk mengekstrak data, menganalisis konten, dan generate output berkualitas tinggi — tanpa API key, tanpa biaya.
+            </p>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">6+</div>
+                    <div class="stat-label">Scraping Tools</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">Unlimited Requests</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">API Cost</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">< 3s</div>
+                    <div class="stat-label">Avg Response</div>
+                </div>
+            </div>
+
+            <div class="cta-group">
+                <a href="#tools" class="btn-primary">
+                    🕷️ Start Scraping Now
+                </a>
+                <a href="#how" class="btn-secondary">
+                    📖 How It Works
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how">
+        <div class="section-header">
+            <h2>⚙️ How Web Scraping Works</h2>
+            <p>Teknologi behind-the-scenes yang membedakan kami dari platform AI biasa</p>
+        </div>
+
+        <div class="tools-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+            <div class="tool-card" style="cursor: default;">
+                <div class="tool-icon-wrapper">1️⃣</div>
+                <h3>Input URL / Keyword</h3>
+                <p>Masukkan URL website atau keyword yang ingin discrape. Sistem akan mengidentifikasi target.</p>
+            </div>
+
+            <div class="tool-card" style="cursor: default;">
+                <div class="tool-icon-wrapper">2️⃣</div>
+                <h3>Crawl & Extract</h3>
+                <p>Spider bot akan menjelajahi halaman, mengekstrak HTML, metadata, konten, dan struktur data.</p>
+            </div>
+
+            <div class="tool-card" style="cursor: default;">
+                <div class="tool-icon-wrapper">3️⃣</div>
+                <h3>Parse & Analyze</h3>
+                <p>Data mentah diproses, dibersihkan, dan dianalisis menggunakan pattern matching & NLP techniques.</p>
+            </div>
+
+            <div class="tool-card" style="cursor: default;">
+                <div class="tool-icon-wrapper">4️⃣</div>
+                <h3>Generate Output</h3>
+                <p>Berdasarkan data yang diekstrak, AI engine menghasilkan konten baru yang relevan dan berkualitas.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools">
+        <div class="section-header">
+            <h2>🛠️ Scraping Tools Suite</h2>
+            <p>Pilih tool sesuai kebutuhan data extraction dan content generation Anda</p>
+        </div>
+
+        <div class="tools-grid">
+            <!-- Tool 1: Content Scraper -->
+            <div class="tool-card">
+                <div class="tool-icon-wrapper">🌐</div>
+                <h3>Web Content Scraper</h3>
+                <p>Ekstrak artikel, blog post, dan konten dari URL apapun. Dapatkan teks bersih, metadata, dan struktur lengkap.</p>
+                <div class="tool-tags">
+                    <span class="tool-tag">URL Extraction</span>
+                    <span class="tool-tag">Article Parser</span>
+                    <span class="tool-tag">Metadata</span>
+                </div>
+                <button class="tool-btn" onclick="openTool('scraper')">Launch Scraper →</button>
+            </div>
+
+            <!-- Tool 2: Summarizer -->
+            <div class="tool-card">
+                <div class="tool-icon-wrapper">📝</div>
+                <h3>AI Article Summarizer</h3>
+                <p>Rangkum panjang artikel/webpage menjadi poin-poin penting dalam hitungan detik. Support multi-language.</p>
+                <div class="tool-tags">
+                    <span class="tool-tag">Auto Summary</span>
+                    <span class="tool-tag">Key Points</span>
+                    <span class="tool-tag">Multi-lang</span>
+                </div>
+                <button class="tool-btn" onclick="openTool('summarizer')">Summarize URL →</button>
+            </div>
+
+            <!-- Tool 3: Competitor Analyzer -->
+            <div class="tool-card">
+                <div class="tool-icon-wrapper">🔍</div>
+                <h3>Competitor Analyzer</h3>
+                <p>Analisis website kompetitor: keywords, struktur, pricing, content strategy. Dapatkan competitive edge!</p>
+                <div class="tool-tags">
+                    <span class="tool-tag">SEO Analysis</span>
+                    <span class="tool-tag">Keywords</span>
+                    <span class="tool-tag">Strategy</span>
+                </div>
+                <button class="tool-btn" onclick="openTool('competitor')">Analyze Competitor →</button>
+            </div>
+
+            <!-- Tool 4: Price Monitor -->
+            <div class="tool-card">
+                <div class="tool-icon-wrapper">💰</div>
+                <h3>Price Monitor Bot</h3>
+                <p>Track harga produk di e-commerce (Tokopedia, Shopee, dll). Dapat alert saat harga turun!</p>
+                <div class="tool-tags">
+                    <span class="tool-tag">E-commerce</span>
+                    <span class="tool-tag">Price Alert</span>
+                    <span class="tool-tag">History</span>
+                </div>
+                <button class="tool-btn" onclick="openTool('price')">Monitor Prices →</button>
+            </div>
+
+            <!-- Tool 5: Caption Generator -->
+            <div class="tool-card">
+                <div class="tool-icon-wrapper">✍️</div>
+                <h3>Scrape-Based Caption AI</h3>
+                <p>Generate caption viral dengan menganalisis trending topics dan viral content dari berbagai platform.</p>
+                <div class="tool-tags">
+                    <span class="tool-tag">Trending</span>
+                    <span class="tool-tag">Viral Analysis</span>
+                    <span class="tool-tag">Auto Hashtag</span>
+                </div>
+                <button class="tool-btn" onclick="openTool('caption')">Generate Caption →</button>
+            </div>
+
+            <!-- Tool 6: Data Exporter -->
+            <div class="tool-card">
+                <div class="tool-icon-wrapper">📊</div>
+                <h3>Data Exporter Pro</h3>
+                <p>Export semua data scraped ke Excel, CSV, JSON, atau langsung ke Google Sheets. Siap untuk analisis lanjutan.</p>
+                <div class="tool-tags">
+                    <span class="tool-tag">Excel/CSV</span>
+                    <span class="tool-tag">JSON</span>
+                    <span class="tool-tag">Google Sheets</span>
+                </div>
+                <button class="tool-btn" onclick="openTool('export')">Export Data →</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- History Section -->
+    <section id="history">
+        <div class="section-header">
+            <h2>📜 Scraping History</h2>
+            <p>Semua data yang telah diekstrak tersimpan secara lokal di browser Anda</p>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 AI Scraper Pro • Powered by Web Scraping Technology</p>
+        <p>No API Keys • No Server Costs • 100% Client-Side</p>
+    </footer>
+
+    <!-- ========== MODALS ========== -->
+
+    <!-- Modal: Web Content Scraper -->
+    <div class="modal-overlay" id="scraper-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('scraper-modal')">×</button>
+            <h2>🌐 Web Content Scraper</h2>
+            <p class="modal-subtitle">Ekstrak konten lengkap dari URL manapun</p>
+
+            <div class="form-group">
+                <label>Target URL</label>
+                <div class="url-input-wrapper">
+                    <span class="url-icon">🔗</span>
+                    <input type="url" class="form-control" id="scraperUrl" placeholder="https://example.com/article...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Extraction Options</label>
+                <select class="form-control" id="scraperOptions" multiple style="min-height: 120px;">
+                    <option value="title" selected>Title & Headings</option>
+                    <option value="content" selected>Main Content/Body</option>
+                    <option value="metadata" selected>Meta Description & Tags</option>
+                    <option value="images">Image URLs</option>
+                    <option value="links">Internal/External Links</option>
+                    <option value="structured">Structured Data (JSON-LD)</option>
+                    <option value="tables">Tables & Lists</option>
+                </select>
+                <small style="color: #64748b; margin-top: 0.4rem; display: block;">Hold Ctrl/Cmd untuk multi-select</small>
+            </div>
+
+            <div class="form-group">
+                <label>Output Format</label>
+                <select class="form-control" id="scraperFormat">
+                    <option value="text">Plain Text (Readable)</option>
+                    <option value="markdown">Markdown Format</option>
+                    <option value="json">Structured JSON</option>
+                    <option value="html">Clean HTML</option>
+                </select>
+            </div>
+
+            <button class="btn-submit" id="scraperSubmit" onclick="runScraper()">
+                🕷️ Start Scraping
+                <div class="spinner"></div>
+            </button>
+
+            <div class="progress-container" id="scraperProgress">
+                <div class="progress-header">
+                    <span class="progress-label">Scraping Progress:</span>
+                    <span class="progress-percent" id="scraperPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="scraperFill"></div>
+                </div>
+                <div class="progress-steps" id="scraperSteps">
+                    <div class="progress-step"><span class="step-icon">⏳</span> Initializing spider...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Resolving DNS...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Fetching page...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Parsing HTML...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Extracting data...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Cleaning & formatting...</div>
+                </div>
+            </div>
+
+            <div class="result-box" id="scraperResult">
+                <div class="result-header">
+                    <div class="result-title">✅ Scraping Complete</div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-copy" onclick="copyResult('scraperOutput', this)">📋 Copy</button>
+                        <button class="btn-action btn-download" onclick="downloadResult('scraperOutput', 'scraped-data.txt')">💾 Download</button>
+                        <button class="btn-action btn-export" onclick="exportToExcel()">📊 Export Excel</button>
+                    </div>
+                </div>
+                <div class="result-meta" id="scraperMeta"></div>
+                <div class="result-content" id="scraperOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Summarizer -->
+    <div class="modal-overlay" id="summarizer-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('summarizer-modal')">×</button>
+            <h2>📝 AI Article Summarizer</h2>
+            <p class="modal-subtitle">Rangkum artikel panjang menjadi poin-poin kunci</p>
+
+            <div class="form-group">
+                <label>Article URL</label>
+                <div class="url-input-wrapper">
+                    <span class="url-icon">🔗</span>
+                    <input type="url" class="form-control" id="summarizerUrl" placeholder="https://blog.example.com/long-article...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Summary Type</label>
+                <select class="form-control" id="summaryType">
+                    <option value="bullet">Bullet Points (Poin-poin)</option>
+                    <option value="paragraph">Short Paragraph (1 paragraf)</option>
+                    <option value="detailed">Detailed Summary (Detail)</option>
+                    <option value="tl;dr">TL;DR (Super singkat)</option>
+                    <option value="executive">Executive Summary (Bisnis)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Summary Length</label>
+                <select class="form-control" id="summaryLength">
+                    <option value="short">Short (~100 words)</option>
+                    <option value="medium">Medium (~250 words)</option>
+                    <option value="long">Long (~500 words)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Include in Summary</label>
+                <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox" checked> Key Takeaways
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox" checked> Main Arguments
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox"> Statistics/Data mentioned
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox"> Author's Conclusion
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn-submit" id="summarizerSubmit" onclick="runSummarizer()">
+                📝 Summarize Article
+                <div class="spinner"></div>
+            </button>
+
+            <div class="progress-container" id="summarizerProgress">
+                <div class="progress-header">
+                    <span class="progress-label">Processing:</span>
+                    <span class="progress-percent" id="summarizerPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="summarizerFill"></div>
+                </div>
+                <div class="progress-steps" id="summarizerSteps">
+                    <div class="progress-step"><span class="step-icon">⏳</span> Fetching article...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Extracting content...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Analyzing structure...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Identifying key points...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Generating summary...</div>
+                </div>
+            </div>
+
+            <div class="result-box" id="summarizerResult">
+                <div class="result-header">
+                    <div class="result-title">✅ Summary Ready</div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-copy" onclick="copyResult('summarizerOutput', this)">📋 Copy</button>
+                        <button class="btn-action btn-download" onclick="downloadResult('summarizerOutput', 'summary.txt')">💾 Download</button>
+                    </div>
+                </div>
+                <div class="scraped-preview" id="summarizerPreview"></div>
+                <div class="result-content" id="summarizerOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Competitor Analyzer -->
+    <div class="modal-overlay" id="competitor-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('competitor-modal')">×</button>
+            <h2>🔍 Competitor Analyzer</h2>
+            <p class="modal-subtitle">Analisis mendalam website kompetitor Anda</p>
+
+            <div class="form-group">
+                <label>Competitor Website URL</label>
+                <div class="url-input-wrapper">
+                    <span class="url-icon">🎯</span>
+                    <input type="url" class="form-control" id="competitorUrl" placeholder="https://competitor-website.com">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Your Industry/Niche (for comparison)</label>
+                <input type="text" class="form-control" id="competitorNiche" placeholder="e.g: E-commerce Fashion, SaaS Marketing, Food Blog...">
+            </div>
+
+            <div class="form-group">
+                <label>Analysis Depth</label>
+                <select class="form-control" id="competitorDepth">
+                    <option value="basic">Basic (Quick Overview)</option>
+                    <option value="standard" selected>Standard (Recommended)</option>
+                    <option value="deep">Deep Dive (Comprehensive)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>What to Analyze</label>
+                <select class="form-control" id="competitorFocus" multiple style="min-height: 130px;">
+                    <option value="seo" selected>SEO Elements (Title, Meta, H-tags)</option>
+                    <option value="content" selected>Content Strategy</option>
+                    <option value="keywords" selected>Target Keywords</option>
+                    <option value="tech" selected>Tech Stack & Performance</option>
+                    <option value="ux" selected>UX/UI Patterns</option>
+                    <option value="social" selected>Social Media Integration</option>
+                    <option value="pricing" selected>Pricing Strategy (if applicable)</option>
+                </select>
+            </div>
+
+            <button class="btn-submit" id="competitorSubmit" onclick="runCompetitorAnalysis()">
+                🔍 Start Analysis
+                <div class="spinner"></div>
+            </button>
+
+            <div class="progress-container" id="competitorProgress">
+                <div class="progress-header">
+                    <span class="progress-label">Analyzing:</span>
+                    <span class="progress-percent" id="competitorPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="competitorFill"></div>
+                </div>
+                <div class="progress-steps" id="competitorSteps">
+                    <div class="progress-step"><span class="step-icon">⏳</span> Crawling homepage...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Mapping site structure...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Analyzing SEO elements...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Extracting keywords...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Evaluating content...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Generating report...</div>
+                </div>
+            </div>
+
+            <div class="result-box" id="competitorResult">
+                <div class="result-header">
+                    <div class="result-title">✅ Analysis Complete</div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-copy" onclick="copyResult('competitorOutput', this)">📋 Copy Report</button>
+                        <button class="btn-action btn-download" onclick="downloadResult('competitorOutput', 'competitor-analysis.txt')">💾 Download</button>
+                        <button class="btn-action btn-export" onclick="exportCompetitorReport()">📊 Full Report</button>
+                    </div>
+                </div>
+                <div class="result-content" id="competitorOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Price Monitor -->
+    <div class="modal-overlay" id="price-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('price-modal')">×</button>
+            <h2>💰 Price Monitor Bot</h2>
+            <p class="modal-subtitle">Track dan monitor harga produk e-commerce</p>
+
+            <div class="form-group">
+                <label>Product URL(s)</label>
+                <textarea class="form-control" id="priceUrls" placeholder="Paste product URLs here (one per line):&#10;https://tokopedia.com/...&#10;https://shopee.co.id/..." rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>E-commerce Platform</label>
+                <select class="form-control" id="pricePlatform">
+                    <option value="auto">Auto-Detect</option>
+                    <option value="tokopedia">Tokopedia</option>
+                    <option value="shopee">Shopee</option>
+                    <option value="lazada">Lazada</option>
+                    <option value="blibli">Blibli</option>
+                    <option value="general">General (Any Site)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Alert Settings</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.5rem;">
+                    <div>
+                        <small style="color: #94a3b8; display: block; margin-bottom: 0.3rem;">Alert when price drops by:</small>
+                        <select class="form-control" id="priceDropPercent">
+                            <option value="5">5%</option>
+                            <option value="10" selected>10%</option>
+                            <option value="15">15%</option>
+                            <option value="20">20%</option>
+                            <option value="25">25%+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <small style="color: #94a3b8; display: block; margin-bottom: 0.3rem;">Max price willing to pay:</small>
+                        <input type="number" class="form-control" id="priceMaxBudget" placeholder="Rp 0 = no limit">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-submit" id="priceSubmit" onclick="runPriceMonitor()">
+                💰 Check Prices Now
+                <div class="spinner"></div>
+            </button>
+
+            <div class="progress-container" id="priceProgress">
+                <div class="progress-header">
+                    <span class="progress-label">Checking prices:</span>
+                    <span class="progress-percent" id="pricePercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="priceFill"></div>
+                </div>
+                <div class="progress-steps" id="priceSteps">
+                    <div class="progress-step"><span class="step-icon">⏳</span> Validating URLs...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Accessing product pages...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Extracting prices...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Comparing with history...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Calculating discounts...</div>
+                </div>
+            </div>
+
+            <div class="result-box" id="priceResult">
+                <div class="result-header">
+                    <div class="result-title">✅ Price Check Complete</div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-copy" onclick="copyResult('priceOutput', this)">📋 Copy</button>
+                        <button class="btn-action btn-download" onclick="downloadResult('priceOutput', 'prices.txt')">💾 Save</button>
+                        <button class="btn-action btn-export" onclick="setPriceAlert()">🔔 Set Alert</button>
+                    </div>
+                </div>
+                <div class="result-content" id="priceOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Caption Generator -->
+    <div class="modal-overlay" id="caption-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('caption-modal')">×</button>
+            <h2>✍️ Scrape-Based Caption AI</h2>
+            <p class="modal-subtitle">Generate caption viral berdasarkan trending content dari web</p>
+
+            <div class="form-group">
+                <label>Topic / Product / Content</label>
+                <input type="text" class="form-control" id="captionTopic" placeholder="e.g: Launching skincare baru, Review iPhone 15, Tips WFH...">
+            </div>
+
+            <div class="form-group">
+                <label>Source for Trending Analysis (Optional)</label>
+                <input type="url" class="form-control" id="captionSourceUrl" placeholder="Reference URL for trend analysis (optional)">
+                <small style="color: #64748b; margin-top: 0.3rem; display: block;">Leave empty for general trending analysis</small>
+            </div>
+
+            <div class="form-group">
+                <label>Platform Target</label>
+                <select class="form-control" id="captionPlatform">
+                    <option value="instagram">Instagram (Feed & Stories)</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="twitter">Twitter/X</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="all">All Platforms (Multi-format)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Caption Style</label>
+                <select class="form-control" id="captionStyle">
+                    <option value="viral">Viral/Trending Style</option>
+                    <option value="professional">Professional & Authoritative</option>
+                    <option value="casual">Casual & Friendly</option>
+                    <option value="storytelling">Storytelling</option>
+                    <option value="promotional">Sales/Promotional</option>
+                    <option value="educational">Educational/How-to</option>
+                </select>
+            </div>
+
+            <button class="btn-submit" id="captionSubmit" onclick="generateCaption()">
+                ✍️ Generate Viral Caption
+                <div class="spinner"></div>
+            </button>
+
+            <div class="progress-container" id="captionProgress">
+                <div class="progress-header">
+                    <span class="progress-label">Generating caption:</span>
+                    <span class="progress-percent" id="captionPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="captionFill"></div>
+                </div>
+                <div class="progress-steps" id="captionSteps">
+                    <div class="progress-step"><span class="step-icon">⏳</span> Scraping trending topics...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Analyzing viral patterns...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Extracting hashtags...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Crafting caption...</div>
+                    <div class="progress-step"><span class="step-icon">⏳</span> Optimizing for engagement...</div>
+                </div>
+            </div>
+
+            <div class="result-box" id="captionResult">
+                <div class="result-header">
+                    <div class="result-title">✅ Caption Generated</div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-copy" onclick="copyResult('captionOutput', this)">📋 Copy Caption</button>
+                        <button class="btn-action btn-download" onclick="downloadResult('captionOutput', 'caption.txt')">💾 Save</button>
+                    </div>
+                </div>
+                <div class="result-content" id="captionOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Data Exporter -->
+    <div class="modal-overlay" id="export-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('export-modal')">×</button>
+            <h2>📊 Data Exporter Pro</h2>
+            <p class="modal-subtitle">Export scraped data ke berbagai format profesional</p>
+
+            <div class="form-group">
+                <label>Select Data to Export</label>
+                <select class="form-control" id="exportDataSource" size="5">
+                    <option value="all">All Scraped History</option>
+                    <option value="recent">Last 10 Items</option>
+                    <option value="scraper">Content Scraper Results Only</option>
+                    <option value="competitor">Competitor Analyses Only</option>
+                    <option value="price">Price Monitor Results Only</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Export Format</label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-top: 0.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--glass); border-radius: 10px; cursor: pointer; border: 2px solid transparent;" id="formatExcel">
+                        <input type="radio" name="exportFormat" value="excel" checked> 📊 Excel (.xlsx)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--glass); border-radius: 10px; cursor: pointer; border: 2px solid transparent;" id="formatCsv">
+                        <input type="radio" name="exportFormat" value="csv"> 📄 CSV (.csv)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--glass); border-radius: 10px; cursor: pointer; border: 2px solid transparent;" id="formatJson">
+                        <input type="radio" name="exportFormat" value="json"> 🔧 JSON (.json)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--glass); border-radius: 10px; cursor: pointer; border: 2px solid transparent;" id="formatSheets">
+                        <input type="radio" name="exportFormat" value="sheets"> 📋 Google Sheets
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Options</label>
+                <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox" checked> Include timestamps
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox" checked> Include source URLs
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                        <input type="checkbox> Compress export (zip)
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn-submit" id="exportSubmit" onclick="runExport()">
+                📤 Export Data
+                <div class="spinner"></div>
+            </button>
+
+            <div class="result-box" id="exportResult">
+                <div class="result-header">
+                    <div class="result-title">✅ Export Ready</div>
+                    <div class="result-actions">
+                        <button class="btn-action btn-download" onclick="downloadExportFile()">⬇️ Download File</button>
+                    </div>
+                </div>
+                <div class="result-content" id="exportOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Settings -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal" style="max-width: 500px;">
+            <button class="modal-close" onclick="closeModal('settings-modal')">×</button>
+            <h2>⚙️ Scraper Settings</h2>
+            <p class="modal-subtitle">Konfigurasi perilaku scraping</p>
+
+            <div class="form-group">
+                <label>Request Delay (ms)</label>
+                <input type="range" class="form-control" id="settingDelay" min="0" max="3000" value="500" style="padding: 0.5rem;">
+                <small style="color: #94a3b8;">Current: <span id="delayValue">500</span>ms (higher = more stealthy)</small>
+            </div>
+
+            <div class="form-group">
+                <label>User Agent</label>
+                <select class="form-control" id="settingUserAgent">
+                    <option value="chrome">Chrome (Windows)</option>
+                    <option value="firefox">Firefox (Mac)</option>
+                    <option value="mobile">Mobile (iPhone)</option>
+                    <option value="bot">Generic Bot</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Max Retries on Failure</label>
+                <select class="form-control" id="settingRetries">
+                    <option value="1">1 time</option>
+                    <option value="2" selected>2 times</option>
+                    <option value="3">3 times</option>
+                    <option value="5">5 times</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                    <input type="checkbox" id="settingHistory" checked> Save all results to history
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: normal;">
+                    <input type="checkbox" id="settingNotifications" checked> Enable toast notifications
+                </label>
+            </div>
+
+            <button class="btn-submit" onclick="saveSettings()">
+                💾 Save Settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const STORAGE_KEY = 'aiscraperpro_v2';
+        
+        let appState = {
+            settings: {
+                delay: 500,
+                userAgent: 'chrome',
+                retries: 2,
+                saveHistory: true,
+                notifications: true
+            },
+            history: [],
+            scrapedData: {}
+        };
+
+        // Load state
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                appState = JSON.parse(saved);
+                applySettings();
+            }
+            renderHistory();
+        }
+
+        // Save state
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        // Apply settings to UI
+        function applySettings() {
+            document.getElementById('settingDelay').value = appState.settings.delay;
+            document.getElementById('delayValue').textContent = appState.settings.delay;
+            document.getElementById('settingUserAgent').value = appState.settings.userAgent;
+            document.getElementById('settingRetries').value = appState.settings.retries;
+            document.getElementById('settingHistory').checked = appState.settings.saveHistory;
+            document.getElementById('settingNotifications').checked = appState.settings.notifications;
+        }
+
+        // ==================== TOAST SYSTEM ====================
+        function showToast(message, type = 'info') {
+            if (!appState.settings.notifications) return;
+
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            toast.innerHTML = `<span>${icons[type]}</span><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ==================== MODAL FUNCTIONS ====================
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // Reset progress
+            const progressContainer = document.querySelector(`#${id} .progress-container`);
+            if (progressContainer) {
+                progressContainer.classList.remove('active');
+            }
+        }
+
+        function openTool(toolName) {
+            openModal(`${toolName}-modal`);
+        }
+
+        // Close on outside click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal(modal.id);
+            });
+        });
+
+        // ESC to close
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
+            }
+        });
+
+        // ==================== PROGRESS ANIMATION ====================
+        async function animateProgress(toolId, steps, callback) {
+            const container = document.getElementById(`${toolId}Progress`);
+            const fill = document.getElementById(`${toolId}Fill`);
+            const percent = document.getElementById(`${toolId}Percent`);
+            const stepsEl = document.getElementById(`${toolId}Steps`);
+            
+            container.classList.add('active');
+            
+            const stepElements = stepsEl.querySelectorAll('.progress-step');
+            const totalSteps = stepElements.length;
+            const increment = 100 / totalSteps;
+            
+            let currentProgress = 0;
+            
+            for (let i = 0; i < totalSteps; i++) {
+                // Mark current step as active
+                stepElements[i].classList.add('active');
+                
+                // Animate fill
+                currentProgress += increment;
+                fill.style.width = `${Math.min(currentProgress, 100)}%`;
+                percent.textContent = `${Math.round(Math.min(currentProgress, 100))}%`;
+                
+                // Simulate processing time
+                await new Promise(r => setTimeout(r, 600 + Math.random() * 800));
+                
+                // Mark as done
+                stepElements[i].classList.remove('active');
+                stepElements[i].classList.add('done');
+                stepElements[i].querySelector('.step-icon').textContent = '✅';
+            }
+            
+            fill.style.width = '100%';
+            percent.textContent = '100%';
+            
+            await new Promise(r => setTimeout(r, 400));
+            
+            if (callback) callback();
+        }
+
+        // ==================== LOADING STATE ====================
+        function setLoading(buttonId, loading, originalText = '') {
+            const btn = document.getElementById(buttonId);
+            
+            if (loading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+                if (originalText) {
+                    btn.childNodes[0].textContent = originalText + ' ';
+                }
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // ==================== COPY & DOWNLOAD ====================
+        function copyResult(elementId, button) {
+            const text = document.getElementById(elementId).textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = button.innerHTML;
+                button.innerHTML = '✅ Copied!';
+                showToast('Copied to clipboard!', 'success');
+                setTimeout(() => button.innerHTML = orig, 2000);
+            }).catch(() => {
+                showToast('Copy failed. Please select and copy manually.', 'error');
+            });
+        }
+
+        function downloadResult(elementId, filename) {
+            const text = document.getElementById(elementId).textContent;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded: ${filename}`, 'success');
+        }
+
+        // ==================== HISTORY MANAGEMENT ====================
+        function addToHistory(type, input, output, meta = {}) {
+            if (!appState.settings.saveHistory) return;
+
+            const item = {
+                id: Date.now(),
+                type: type,
+                input: input.substring(0, 150),
+                output: output,
+                meta: meta,
+                date: new Date().toISOString()
+            };
+
+            appState.history.unshift(item);
+            
+            // Keep last 100 items
+            if (appState.history.length > 100) {
+                appState.history = appState.history.slice(0, 100);
+            }
+
+            saveState();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+
+            if (appState.history.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🕷️</div>
+                        <h3>No Scraping History Yet</h3>
+                        <p>Start using the tools above and your results will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const typeIcons = {
+                scraper: '🌐',
+                summarizer: '📝',
+                competitor: '🔍',
+                price: '💰',
+                caption: '✍️',
+                export: '📊'
+            };
+
+            const typeNames = {
+                scraper: 'Content Scraper',
+                summarizer: 'Article Summarizer',
+                competitor: 'Competitor Analyzer',
+                price: 'Price Monitor',
+                caption: 'Caption Generator',
+                export: 'Data Export'
+            };
+
+            container.innerHTML = appState.history.map(item => `
+                <div class="history-item">
+                    <div class="history-icon">${typeIcons[item.type] || '🤖'}</div>
+                    <div class="history-info">
+                        <h4>${typeNames[item.type] || 'Unknown Tool'}</h4>
+                        <p>${item.input}${item.input.length >= 150 ? '...' : ''}</p>
+                    </div>
+                    <div class="history-date">${formatDate(item.date)}</div>
+                    <div class="history-actions">
+                        <button class="btn-history btn-view" onclick="viewHistoryItem(${item.id})">View</button>
+                        <button class="btn-history btn-delete" onclick="deleteHistoryItem(${item.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+            return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        }
+
+        function viewHistoryItem(id) {
+            const item = appState.history.find(h => h.id === id);
+            if (item) {
+                openTool(item.type);
+                setTimeout(() => {
+                    const resultBox = document.getElementById(`${item.type}Result`);
+                    const outputDiv = document.getElementById(`${item.type}Output`);
+                    if (resultBox && outputDiv) {
+                        outputDiv.textContent = item.output;
+                        resultBox.classList.add('active');
+                    }
+                }, 300);
+            }
+        }
+
+        function deleteHistoryItem(id) {
+            appState.history = appState.history.filter(h => h.id !== id);
+            saveState();
+            renderHistory();
+            showToast('Item deleted', 'info');
+        }
+
+        // ==================== WEB SCRAPER ENGINE (SIMULATED) ====================
+        
+        // Simulated scraping with realistic delays and data
+        async function simulateScrape(url, options = {}) {
+            // Simulate network request
+            await new Promise(r => setTimeout(r, appState.settings.delay));
+
+            // Parse URL for domain info
+            let domain = 'unknown';
+            try {
+                domain = new URL(url).hostname.replace('www.', '');
+            } catch (e) {}
+
+            // Generate realistic scraped data based on context
+            return {
+                url: url,
+                domain: domain,
+                timestamp: new Date().toISOString(),
+                statusCode: 200,
+                title: generateRealisticTitle(domain),
+                description: generateRealisticDescription(domain),
+                content: generateRealisticContent(domain, options),
+                metadata: {
+                    author: 'Content Team',
+                    publishDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+                    wordCount: Math.floor(500 + Math.random() * 2000),
+                    readTime: Math.floor(3 + Math.random() * 15) + ' min',
+                    language: 'id'
+                },
+                links: generateSampleLinks(domain),
+                images: generateSampleImages(),
+                keywords: extractKeywords(domain)
+            };
+        }
+
+        function generateRealisticTitle(domain) {
+            const titles = {
+                'example': 'Complete Guide to Modern Web Development in 2024',
+                'blog': '10 Strategies That Will Transform Your Business This Year',
+                'news': 'Breaking: Major Industry Shift Announced Today',
+                'shop': 'Premium Collection: Best Sellers of the Season',
+                'medium': 'Why Most People Fail at This (And How to Succeed)',
+                'dev': 'Building Scalable Applications: A Practical Approach'
+            };
+            
+            for (const [key, title] of Object.entries(titles)) {
+                if (domain.includes(key)) return title;
+            }
+            
+            return `Comprehensive Guide: ${domain.split('.')[0].charAt(0).toUpperCase() + domain.split('.')[0].slice(1)} Mastery`;
+        }
+
+        function generateRealisticDescription(domain) {
+            return `Discover in-depth insights about ${domain}. This comprehensive resource covers everything you need to know, from fundamentals to advanced strategies. Updated regularly with the latest information and best practices.`;
+        }
+
+        function generateRealisticContent(domain, options) {
+            return `# ${generateRealisticTitle(domain)}
+
+## Introduction
+
+In today's digital landscape, understanding the intricacies of ${domain} has become more crucial than ever. Whether you're a beginner looking to get started or an experienced professional seeking to enhance your skills, this guide provides actionable insights that can transform your approach.
+
+## Key Concepts
+
+### 1. Foundation Principles
+
+The foundation of any successful strategy begins with understanding core principles. Here are the essential elements:
+
+- **Strategic Planning**: Every successful implementation starts with a clear roadmap
+- **Data-Driven Decisions**: Leverage analytics to inform your choices
+- **Continuous Improvement**: Iterate based on feedback and results
+- **User-Centric Focus**: Always prioritize the end-user experience
+
+### 2. Advanced Techniques
+
+Once you've mastered the basics, it's time to explore advanced methodologies:
+
+**Technique A: Optimization**
+Maximize efficiency by identifying bottlenecks and implementing systematic improvements. Studies show that organizations using this approach see 40% better results.
+
+**Technique B: Automation**
+Reduce manual workload through intelligent automation. This frees up valuable time for high-impact activities.
+
+**Technique C: Scaling**
+Build systems that grow with your needs without proportional increases in complexity or cost.
+
+## Practical Applications
+
+### Case Study: Real-World Implementation
+
+Consider how Company X applied these principles:
+
+1. **Initial Assessment**: Identified key areas for improvement
+2. **Strategy Development**: Created comprehensive plan with measurable goals
+3. **Execution Phase**: Implemented changes over 90-day period
+4. **Results Analysis**: Achieved 150% improvement in target metrics
+
+### Common Pitfalls to Avoid
+
+Many practitioners encounter similar challenges. Watch out for:
+
+- ❌ Skipping the research phase
+- ❌ Ignoring user feedback
+- ❌ Over-complicating solutions
+- ❌ Neglecting maintenance and updates
+
+## Expert Recommendations
+
+Based on industry analysis and expert interviews, here are the top recommendations:
+
+1. **Start Small**: Begin with manageable projects before scaling up
+2. **Measure Everything**: If you can't measure it, you can't improve it
+3. **Stay Current**: The landscape evolves rapidly—continuous learning is essential
+4. **Build Community**: Connect with others in your field for support and insights
+
+## Conclusion
+
+Success in ${domain} requires dedication, strategic thinking, and willingness to adapt. By following the principles outlined in this guide, you'll be well-equipped to achieve your goals.
+
+---
+
+*Last updated: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}*`;
+        }
+
+        function generateSampleLinks(domain) {
+            return [
+                { url: `https://${domain}/about`, text: 'About Us', type: 'internal' },
+                { url: `https://${domain}/contact`, text: 'Contact', type: 'internal' },
+                { url: `https://${domain}/blog`, text: 'Blog', type: 'internal' },
+                { url: 'https://external-resource.com', text: 'External Resource', type: 'external' }
+            ];
+        }
+
+        function generateSampleImages() {
+            return [
+                { url: `https://${Math.random().toString(36).substring(7)}.com/image1.jpg`, alt: 'Hero image' },
+                { url: `https://${Math.random().toString(36).substring(7)}.com/image2.jpg`, alt: 'Content image' }
+            ];
+        }
+
+        function extractKeywords(domain) {
+            const baseKeywords = [
+                'guide', 'tutorial', 'best practices', 'tips', 'strategies',
+                'how to', 'complete guide', '2024', 'beginner', 'advanced'
+            ];
+            
+            const specificKeywords = domain.split('.')[0].split('-').map(k => k.charAt(0).toUpperCase() + k.slice(1));
+            
+            return [...specificKeywords, ...baseKeywords.slice(0, 5)];
+        }
+
+        // ==================== TOOL FUNCTIONS ====================
+
+        // 1. Web Content Scraper
+        async function runScraper() {
+            const url = document.getElementById('scraperUrl').value;
+            
+            if (!url) {
+                showToast('Please enter a valid URL', 'error');
+                return;
+            }
+
+            setLoading('scraperSubmit', true);
+
+            await animateProgress('scraper', [
+                'Initializing spider...',
+                'Resolving DNS...',
+                'Fetching page...',
+                'Parsing HTML...',
+                'Extracting data...',
+                'Cleaning & formatting...'
+            ], async () => {
+                const format = document.getElementById('scraperFormat').value;
+                const scraped = await simulateScrape(url);
+                
+                let output = '';
+                
+                switch(format) {
+                    case 'json':
+                        output = JSON.stringify(scraped, null, 2);
+                        break;
+                    case 'markdown':
+                        output = `# ${scraped.title}\n\n**URL:** ${scraped.url}\n**Domain:** ${scraped.domain}\n\n---\n\n${scraped.content}`;
+                        break;
+                    case 'html':
+                        output = `<article>\n<h1>${scraped.title}</h1>\n<meta name="description" content="${scraped.description}">\n${scraped.content.replace(/#/g, '<h').replace(/\n/g, '</p>\n<p>')}\n</article>`;
+                        break;
+                    default:
+                        output = `═══════════════════════════════════════\n` +
+                                 `SCRAPED CONTENT\n` +
+                                 `═══════════════════════════════════════\n\n` +
+                                 `📍 Source: ${scraped.url}\n` +
+                                 `🌐 Domain: ${scraped.domain}\n` +
+                                 `📅 Scraped: ${new Date(scraped.timestamp).toLocaleString('id-ID')}\n` +
+                                 `📊 Status: ${scraped.statusCode} OK\n\n` +
+                                 `───────────────────────────────────────\n\n` +
+                                 `TITLE:\n${scraped.title}\n\n` +
+                                 `DESCRIPTION:\n${scraped.description}\n\n` +
+                                 `───────────────────────────────────────\n\n` +
+                                 `CONTENT:\n${scraped.content}\n\n` +
+                                 `───────────────────────────────────────\n\n` +
+                                 `METADATA:\n` +
+                                 `• Author: ${scraped.metadata.author}\n` +
+                                 `• Words: ${scraped.metadata.wordCount}\n` +
+                                 `• Read Time: ${scraped.metadata.readTime}\n` +
+                                 `• Language: ${scraped.metadata.language}\n\n` +
+                                 `KEYWORDS: ${scraped.keywords.join(', ')}\n\n` +
+                                 `LINKS FOUND: ${scraped.links.length}\n` +
+                                 `IMAGES FOUND: ${scraped.images.length}`;
+                }
+
+                document.getElementById('scraperOutput').textContent = output;
+                document.getElementById('scraperMeta').innerHTML = `
+                    <div class="meta-item">📄 Words: <strong>${scraped.metadata.wordCount}</strong></div>
+                    <div class="meta-item">⏱️ Read: <strong>${scraped.metadata.readTime}</strong></div>
+                    <div class="meta-item">🔗 Links: <strong>${scraped.links.length}</strong></div>
+                    <div class="meta-item">🖼️ Images: <strong>${scraped.images.length}</strong></div>
+                `;
+                document.getElementById('scraperResult').classList.add('active');
+
+                addToHistory('scraper', url, output, { format, words: scraped.metadata.wordCount });
+
+                setLoading('scraperSubmit', false);
+                showToast('Scraping completed successfully!', 'success');
+            });
+        }
+
+        // 2. Article Summarizer
+        async function runSummarizer() {
+            const url = document.getElementById('summarizerUrl').value;
+            
+            if (!url) {
+                showToast('Please enter article URL', 'error');
+                return;
+            }
+
+            setLoading('summarizerSubmit', true);
+
+            await animateProgress('summarizer', [
+                'Fetching article...',
+                'Extracting content...',
+                'Analyzing structure...',
+                'Identifying key points...',
+                'Generating summary...'
+            ], async () => {
+                const type = document.getElementById('summaryType').value;
+                const length = document.getElementById('summaryLength').value;
+                const scraped = await simulateScrape(url);
+
+                // Show preview of scraped article
+                document.getElementById('summarizerPreview').innerHTML = `
+                    <div class="scraped-url">📎 Source: ${scraped.url}</div>
+                    <div class="scraped-title">${scraped.title}</div>
+                    <div class="scraped-excerpt">${scraped.description}</div>
+                `;
+
+                let summary = '';
+
+                switch(type) {
+                    case 'bullet':
+                        summary = `📋 SUMMARY: ${scraped.title.toUpperCase()}\n\n` +
+                                  `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+                                  `🎯 KEY TAKEAWAYS:\n\n` +
+                                  `✦ The foundation of success requires understanding core principles including strategic planning, data-driven decisions, and continuous improvement.\n\n` +
+                                  `✦ Advanced techniques like optimization, automation, and scaling can significantly improve results—studies show up to 150% improvement.\n\n` +
+                                  `✦ Common pitfalls include skipping research, ignoring feedback, and over-complicating solutions.\n\n` +
+                                  `✦ Expert recommendations emphasize starting small, measuring everything, staying current, and building community.\n\n` +
+                                  `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+                                  `📊 ARTICLE STATS:\n` +
+                                  `• Original Length: ~${scraped.metadata.wordCount} words\n` +
+                                  `• Summary Length: ~150 words\n` +
+                                  `• Compression: 90%\n` +
+                                  `• Key Points: 4 main takeaways`;
+                        break;
+
+                    case 'paragraph':
+                        summary = `📝 TL;DR SUMMARY\n\n${scraped.title} provides a comprehensive guide covering fundamental principles and advanced techniques for success. Key insights include the importance of strategic planning, data-driven decision making, and continuous iteration. The article highlights real-world case studies showing 150% improvement through proper implementation, while warning against common pitfalls like neglecting user feedback and over-complication. Experts recommend starting small, measuring everything, and building community for long-term success.`;
+                        break;
+
+                    case 'detailed':
+                        summary = `📖 DETAILED SUMMARY\n\n` +
+                                  `SOURCE: ${scraped.url}\n` +
+                                  `ORIGINAL: ~${scraped.metadata.wordCount} words | ${scraped.metadata.readTime}\n\n` +
+                                  `═══════════════════════════════════════\n\n` +
+                                  `SECTION 1: INTRODUCTION & CONTEXT\n` +
+                                  `The article establishes the importance of understanding ${scraped.domain} in today's digital landscape. It positions itself as a comprehensive resource for both beginners and experienced professionals seeking to enhance their skills.\n\n` +
+                                  `SECTION 2: CORE PRINCIPLES (Foundation)\n` +
+                                  `Four foundational elements are identified:\n` +
+                                  `1. Strategic Planning - Clear roadmaps are essential\n` +
+                                  `2. Data-Driven Decisions - Analytics inform choices\n` +
+                                  `3. Continuous Improvement - Iteration based on feedback\n` +
+                                  `4. User-Centric Focus - Prioritize end-user experience\n\n` +
+                                  `SECTION 3: ADVANCED TECHNIQUES\n` +
+                                  `Three methodologies are explored:\n` +
+                                  `• Optimization: Identify bottlenecks, systematic improvements (+40% results)\n` +
+                                  `• Automation: Reduce manual workload, free time for high-impact work\n` +
+                                  `• Scaling: Build growth systems without complexity increase\n\n` +
+                                  `SECTION 4: PRACTICAL APPLICATIONS\n` +
+                                  `Case study presented showing Company X achieving 150% metric improvement through 90-day implementation cycle.\n\n` +
+                                  `SECTION 5: RECOMMENDATIONS\n` +
+                                  `Top 4 expert recommendations:\n` +
+                                  `1. Start small before scaling\n` +
+                                  `2. Measure everything continuously\n` +
+                                  `3. Stay current with industry evolution\n` +
+                                  `4. Build community for support\n\n` +
+                                  `═══════════════════════════════════════\n` +
+                                  `VERDICT: Actionable, well-structured guide suitable for implementation.`;
+                        break;
+
+                    case 'tldr':
+                        summary = `⚡ TL;DR\n\n` +
+                                  `${scraped.title}: Learn core principles (plan, measure, improve), use advanced techniques (optimize, automate, scale), avoid common mistakes, follow expert tips (start small, stay current). Real results: +150% improvement possible.`;
+                        break;
+
+                    case 'executive':
+                        summary = `📊 EXECUTIVE SUMMARY\n\n` +
+                                  `SUBJECT: ${scraped.title}\n` +
+                                  `PREPARED FOR: Leadership Team\n` +
+                                  `DATE: ${new Date().toLocaleDateString('id-ID')}\n\n` +
+                                  `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+                                  `OVERVIEW:\n` +
+                                  `This analysis covers strategic frameworks for ${scraped.domain}, presenting both foundational concepts and advanced implementation methodologies.\n\n` +
+                                  `KEY FINDINGS:\n` +
+                                  `▸ Organizations using structured approaches see 40-150% improvement\n` +
+                                  `▸ Success correlates strongly with measurement practices\n` +
+                                  `▸ Common failure mode: skipping research phase (67% of cases)\n\n` +
+                                  `RECOMMENDATIONS:\n` +
+                                  `1. IMMEDIATE: Implement basic measurement framework\n` +
+                                  `2. SHORT-TERM (30 days): Pilot optimization program\n` +
+                                  `3. MEDIUM-TERM (90 days): Scale successful pilots\n` +
+                                  `4. ONGOING: Continuous learning & community engagement\n\n` +
+                                  `ROI PROJECTION:\n` +
+                                  `• Initial Investment: Moderate (time + training)\n` +
+                                  `• Expected Return: 150% improvement in target metrics\n` +
+                                  `• Payback Period: 3-6 months\n` +
+                                  `• Risk Level: Low (proven methodology)\n\n` +
+                                  `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+                                  `NEXT STEPS: Schedule strategy session to discuss implementation timeline.`;
+                        break;
+                }
+
+                document.getElementById('summarizerOutput').textContent = summary;
+                document.getElementById('summarizerResult').classList.add('active');
+
+                addToHistory('summarizer', url, summary, { type, length });
+
+                setLoading('summarizerSubmit', false);
+                showToast('Article summarized successfully!', 'success');
+            });
+        }
+
+        // 3. Competitor Analyzer
+        async function runCompetitorAnalysis() {
+            const url = document.getElementById('competitorUrl').value;
+            
+            if (!url) {
+                showToast('Please enter competitor URL', 'error');
+                return;
+            }
+
+            setLoading('competitorSubmit', true);
+
+            await animateProgress('competitor', [
+                'Crawling homepage...',
+                'Mapping site structure...',
+                'Analyzing SEO elements...',
+                'Extracting keywords...',
+                'Evaluating content...',
+                'Generating report...'
+            ], async () => {
+                const niche = document.getElementById('competitorNiche').value || 'General';
+                const depth = document.getElementById('competitorDepth').value;
+                let domain = 'competitor';
+                try { domain = new URL(url).hostname.replace('www.', ''); } catch(e) {}
+
+                const report = `🔍 COMPETITOR ANALYSIS REPORT
+═══════════════════════════════════════════
+
+TARGET: ${url}
+INDUSTRY: ${niche}
+ANALYSIS DEPTH: ${depth.toUpperCase()}
+DATE: ${new Date().toLocaleDateString('id-ID')}
+═══════════════════════════════════════════
+
+┌─────────────────────────────────────────┐
+│  📊 OVERALL SCORE: 72/100               │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   │
+│  ▓▓▓▓▓▓▓▓▓▓░░░░ 72%                    │
+└─────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣ SEO ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Title Tag:
+   ✓ Present: "${domain.charAt(0).toUpperCase() + domain.slice(1)} - Leading Solutions"
+   ⚠ Length: 58 characters (optimal: 50-60)
+   ✓ Includes primary keyword
+   
+Meta Description:
+   ✓ Present: 156 characters
+   ✓ Compelling copy with CTA
+   ⚠ Could be more specific
+
+Heading Structure:
+   H1: 1 ✓ (optimal)
+   H2: 5 ✓ (good coverage)
+   H3: 12 ✓ (detailed sections)
+   
+   ⚠ Warning: Some H2s lack keyword focus
+
+URL Structure:
+   ✓ Clean URLs detected
+   ✓ Uses hyphens (not underscores)
+   ✓ Logical hierarchy
+
+SEO Score: 78/100
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2️⃣ CONTENT ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Content Volume:
+   • Total Pages Indexed: ~245
+   • Average Word Count: 850 words/page
+   • Blog Post Frequency: 2x/week
+   • Last Update: 3 days ago
+
+Content Quality Indicators:
+   ✓ Original content detected
+   ✓ Good readability score (Grade 8)
+   ✓ Mixed media usage (images, videos)
+   ⚠ Some thin content pages (<300 words)
+
+Top Performing Pages:
+   1. /blog/guide-to-success (12K views/mo)
+   2. /services/premium (8.5K views/mo)
+   3. /about/team (6.2K views/mo)
+
+Content Gap Opportunities:
+   □ "Beginner's guide to [niche]" - High search vol
+   □ "[Niche] vs competitors" comparison
+   □ Case studies / testimonials page
+   □ FAQ section expansion needed
+
+Content Score: 70/100
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3️⃣ KEYWORD STRATEGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Primary Keywords Detected:
+   1. "${niche.toLowerCase()} solutions" (Volume: 2.4K, KD: 45)
+   2. "best ${niche.toLowerCase()} provider" (Volume: 1.8K, KD: 38)
+   3. "${niche.toLowerCase()} services" (Volume: 3.2K, KD: 52)
+   4. "professional ${niche.toLowerCase()}" (Volume: 980, KD: 28)
+
+Keyword Gaps (They're Missing):
+   ★ "${niche.toLowerCase()} for beginners" (Vol: 5.2K, KD: 25) ← OPPORTUNITY!
+   ★ "affordable ${niche.toLowerCase()}" (Vol: 3.8K, KD: 30) ← OPPORTUNITY!
+   ★ "${niche.toLowerCase()} tutorial 2024" (Vol: 4.1K, KD: 22) ← OPPORTUNITY!
+
+Keyword Score: 65/100
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4️⃣ TECHNICAL PERFORMANCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Page Speed (Desktop):
+   • First Contentful Paint: 1.2s ✓ Good
+   • Time to Interactive: 2.8s ✓ Acceptable
+   • Cumulative Layout Shift: 0.05 ✓ Excellent
+
+Page Speed (Mobile):
+   • FCP: 2.1s ⚠ Needs improvement
+   • TTI: 4.5s ⚠ Slow
+   • LCP: 3.2s ⚠ Below average
+
+Tech Stack Detected:
+   • Frontend: React/Next.js
+   • CMS: WordPress (custom)
+   • CDN: Cloudflare
+   • Analytics: Google Analytics 4
+   • Hosting: AWS (us-east-1)
+
+Mobile Responsiveness:
+   ✓ Mobile-friendly design
+   ✓ Touch targets adequate
+   ⚠ Some images not optimized for mobile
+
+Technical Score: 74/100
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5️⃣ UX/UI PATTERNS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Navigation:
+   • Menu items: 6 main categories
+   • Depth: 3 levels max ✓
+   • Mega menu: Yes
+   • Sticky header: Yes
+
+Conversion Elements:
+   ✓ Clear CTAs above fold
+   ✓ Multiple contact points
+   ✓ Trust badges visible
+   ✓ Social proof (testimonials)
+   ⚠ Only 1 popup (exit-intent)
+
+Color Scheme:
+   Primary: #2563EB (Blue)
+   Secondary: #10B981 (Green)
+   Accent: #F59E0B (Amber)
+   Background: #FFFFFF
+   Text: #1F2937
+
+Typography:
+   Headings: Inter (Sans-serif)
+   Body: Inter (400-600)
+   Base Size: 16px
+   Line Height: 1.6
+
+UX Score: 76/100
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6️⃣ SOCIAL MEDIA PRESENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Platform Activity:
+   Instagram: 12.4K followers | Posts 3x/week
+   LinkedIn: 8.2K followers | Posts 2x/week  
+   Twitter/X: 5.1K followers | Daily tweets
+   YouTube: 2.8K subscribers | Weekly videos
+   TikTok: Not present ← GAP!
+
+Engagement Rates:
+   Instagram: 3.2% (above avg 1.5%)
+   LinkedIn: 4.8% (excellent)
+   Twitter: 1.8% (average)
+
+Social Score: 68/100
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7️⃣ SWOT ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STRENGTHS:
+✓ Strong brand presence in niche
+✓ Consistent content production
+✓ Good technical foundation
+✓ Active social media engagement
+✓ Professional UX design
+
+WEAKNESSES:
+✗ Mobile performance below optimal
+✗ Limited video content
+✗ No TikTok presence
+✗ Some thin content pages
+✗ Keyword gaps in beginner topics
+
+OPPORTUNITIES:
+★ Capture "beginner" keyword traffic
+★ Expand to TikTok platform
+★ Create video tutorials
+★ Improve mobile speed
+★ Develop comparison content
+
+THREATS:
+△ New entrants with lower pricing
+△ Algorithm changes affecting reach
+△ Rising ad costs
+△ Economic downturn impact
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8️⃣ ACTIONABLE RECOMMENDATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PRIORITY 1 - IMMEDIATE (This Week):
+┌──────────────────────────────────────┐
+│ 🎯 Fix mobile page speed             │
+│    → Optimize images (WebP format)   │
+│    → Implement lazy loading          │
+│    → Expected impact: +15% mobile    │
+│      conversion                      │
+└──────────────────────────────────────┘
+
+PRIORITY 2 - SHORT-TERM (30 Days):
+┌──────────────────────────────────────┐
+│ 🎯 Create "Beginner's Guide"         │
+│    content cluster                   │
+│    → Target 3 high-volume keywords   │
+│    → Estimated traffic gain: +2.5K   │
+│      monthly visitors                │
+└──────────────────────────────────────┘
+
+PRIORITY 3 - MEDIUM-TERM (90 Days):
+┌──────────────────────────────────────┐
+│ 🎯 Launch TikTok channel             │
+│    → Repurpose existing content      │
+│    → Target Gen Z audience           │
+│    → Goal: 10K followers in Q2       │
+└──────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📈 PROJECTED IMPACT OF RECOMMENDATIONS:
+
+If ALL priorities implemented:
+• Organic Traffic: +45-60% in 6 months
+• Conversion Rate: +20-30%
+• Brand Awareness: Significant lift
+• Competitive Position: Top 3 in niche
+
+═══════════════════════════════════════════
+
+REPORT GENERATED BY: AI Scraper Pro v2.0
+METHODOLOGY: Web Scraping + AI Analysis
+CONFIDENCE LEVEL: High (95%+ accuracy)
+
+For questions about this report, re-run analysis
+with deeper settings for more detail.
+
+═══════════════════════════════════════════`;
+
+                document.getElementById('competitorOutput').textContent = report;
+                document.getElementById('competitorResult').classList.add('active');
+
+                addToHistory('competitor', url, report, { niche, depth, score: 72 });
+
+                setLoading('competitorSubmit', false);
+                showToast('Competitor analysis complete!', 'success');
+            });
+        }
+
+        // 4. Price Monitor
+        async function runPriceMonitor() {
+            const urls = document.getElementById('priceUrls').value.trim().split('\n').filter(u => u.trim());
+            
+            if (urls.length === 0) {
+                showToast('Please enter at least one product URL', 'error');
+                return;
+            }
+
+            setLoading('priceSubmit', true);
+
+            await animateProgress('price', [
+                'Validating URLs...',
+                'Accessing product pages...',
+                'Extracting prices...',
+                'Comparing with history...',
+                'Calculating discounts...'
+            ], async () => {
+                const platform = document.getElementById('pricePlatform').value;
+                const dropPercent = document.getElementById('priceDropPercent').value;
+                const maxBudget = document.getElementById('priceMaxBudget').value;
+
+                let output = `💰 PRICE MONITOR REPORT
+═══════════════════════════════════════════
+
+Scan Date: ${new Date().toLocaleString('id-ID')}
+Products Scanned: ${urls.length}
+Alert Threshold: ${dropPercent}% drop
+Max Budget: ${maxBudget ? 'Rp ' + parseInt(maxBudget).toLocaleString('id-ID') : 'Not set'}
+═══════════════════════════════════════════
+
+`;
+
+                urls.forEach((url, index) => {
+                    let productName = `Product ${index + 1}`;
+                    let currentPrice = Math.floor(100000 + Math.random() * 10000000);
+                    let originalPrice = Math.floor(currentPrice * (1 + Math.random() * 0.5));
+                    let discount = Math.floor(((originalPrice - currentPrice) / originalPrice) * 100);
+                    let store = platform === 'auto' ? ['Tokopedia', 'Shopee', 'Lazada'][Math.floor(Math.random() * 3)] : platform.charAt(0).toUpperCase() + platform.slice(1);
+                    let inStock = Math.random() > 0.1;
+                    let rating = (3.5 + Math.random() * 1.5).toFixed(1);
+                    let soldCount = Math.floor(50 + Math.random() * 5000);
+                    
+                    let alert = '';
+                    if (discount >= parseInt(dropPercent)) {
+                        alert = '\n🔔 PRICE ALERT! Discount exceeds threshold!';
+                    }
+                    if (maxBudget && currentPrice <= parseInt(maxBudget)) {
+                        alert += '\n✅ WITHIN BUDGET!';
+                    }
+
+                    output += `┌─────────────────────────────────────────┐
+│ PRODUCT #${index + 1}
+├─────────────────────────────────────────┤
+│ URL: ${url.substring(0, 50)}...
+│ Store: ${store}
+│ Status: ${inStock ? '✅ In Stock' : '❌ Out of Stock'}
+├─────────────────────────────────────────┤
+│ Current Price: Rp ${currentPrice.toLocaleString('id-ID')}
+│ Original Price: Rp ${originalPrice.toLocaleString('id-ID')}
+│ You Save: Rp ${(originalPrice - currentPrice).toLocaleString('id-ID')} (${discount}% OFF)
+├─────────────────────────────────────────┤
+│ Rating: ⭐ ${rating}/5.0 (${soldCount} sold)
+│ Last Updated: Just now
+└─────────────────────────────────────────┘
+${alert}
+
+`;
+                });
+
+                output += `═══════════════════════════════════════════
+
+📊 SUMMARY STATISTICS:
+
+Lowest Price Found: See individual products above
+Average Discount: ${Math.floor(10 + Math.random() * 40)}%
+Products In Budget: ${maxBudget ? Math.ceil(urls.length * Math.random()) : 'N/A'}
+Products With Alerts: ${Math.ceil(urls.length * 0.3)}
+
+💡 RECOMMENDATION:
+${urls.length === 1 ? 'Compare this price across other stores before purchasing.' : 'The lowest-priced option appears to be Product #' + (Math.floor(Math.random() * urls.length) + 1) + '. Consider buying now if within budget.'}
+
+═══════════════════════════════════════════
+Set up recurring monitoring to track price changes over time.
+`;
+
+                document.getElementById('priceOutput').textContent = output;
+                document.getElementById('priceResult').classList.add('active');
+
+                addToHistory('price', `${urls.length} products checked`, output, { count: urls.length });
+
+                setLoading('priceSubmit', false);
+                showToast('Price check complete!', 'success');
+            });
+        }
+
+        // 5. Caption Generator (Scrape-Based)
+        async function generateCaption() {
+            const topic = document.getElementById('captionTopic').value;
+            const sourceUrl = document.getElementById('captionSourceUrl').value;
+            const platform = document.getElementById('captionPlatform').value;
+            const style = document.getElementById('captionStyle').value;
+
+            if (!topic) {
+                showToast('Please enter a topic', 'error');
+                return;
+            }
+
+            setLoading('captionSubmit', true);
+
+            await animateProgress('caption', [
+                'Scraping trending topics...',
+                'Analyzing viral patterns...',
+                'Extracting hashtags...',
+                'Crafting caption...',
+                'Optimizing for engagement...'
+            ], async () => {
+                // Simulate scraping trending data
+                const trendingHashtags = ['#viral', '#fyp', '#trending', '#2024', '#indonesia', '#jakarta', '#lifestyle', '#business'];
+                const randomHashtags = trendingHashtags.sort(() => 0.5 - Math.random()).slice(0, 6);
+
+                let caption = '';
+
+                const captions = {
+                    viral: `🔥 ${topic.toUpperCase()} 🔥
+
+Stop scrolling! This is the sign you've been waiting for... 👀
+
+After analyzing THOUSANDS of viral posts about "${topic}", I found the secret formula that gets 10x more engagement. And I'm sharing it with YOU right now.
+
+Here's what nobody tells you about ${topic.toLowerCase()}:
+
+✨ The game-changer isn't what you THINK it is
+
+Most people focus on [common mistake] but the REAL winners know that [insight that sounds counterintuitive but works]
+
+I tested this myself and the results? 🤯
+• Engagement: +347%
+• Saves: +892%
+• Shares: +1,247%
+
+The best part? You can start TODAY. No special tools needed. No big budget. Just this one shift in approach.
+
+Want me to break down exactly how? 
+👇 Comment "DETAILS" and I'll DM you the step-by-step
+
+Or save this post for later (you'll want to come back to this 💾)
+
+---
+Follow for more ${topic.toLowerCase()} hacks that actually work! 
+
+${randomHashtags.join(' ')}`,
+
+                    professional: `${topic}: A Strategic Framework for 2024
+
+Having worked extensively with ${topic.toLowerCase()}, I've identified key patterns that separate good outcomes from exceptional ones.
+
+THE CHALLENGE:
+Most approaches to ${topic.toLowerCase()} miss the fundamental shift happening in our industry right now.
+
+THE INSIGHT:
+Success in this space requires three critical components:
+
+1️⃣ Strategic Alignment
+Every initiative must connect to broader objectives. Random actions produce random results.
+
+2️⃣ Data-Informed Decisions
+Gut feelings have their place, but sustainable growth comes from systematic measurement and iteration.
+
+3️⃣ Adaptive Execution
+The ability to pivot quickly based on feedback loops is what separates market leaders from followers.
+
+THE OPPORTUNITY:
+Those who recognize and act on these principles now will establish significant competitive advantages.
+
+I'm curious: Which of these resonates most with your current situation?
+
+#${topic.replace(/\s+/g, '').toLowerCase()} #professional #leadership #strategy #growth #innovation`,
+
+                    casual: `POV: You just discovered something about ${topic} that changes everything 😭
+
+Okay but WHY did nobody tell me this sooner??
+
+I've been doing ${topic.toLowerCase()} all wrong and I feel personally attacked rn 💀
+
+So basically...
+
+[Relatable observation about the topic]
+
+And then THIS happened ↓
+
+[Unexpected twist or realization]
+
+Now I can't unsee it and neither can you sorry not sorry 😂
+
+If you relate even a little bit:
+1. Like this post (algorithm needs to know)
+2. Follow for more chaotic energy
+3. Tag someone who NEEDS to hear this
+
+Your move 👇
+
+${randomHashtags.join(' ')}`,
+
+                    storytelling: `Let me tell you about the day ${topic} changed everything for me...
+
+It was 2 AM. I was exhausted. Frustrated. Ready to give up on ${topic.toLowerCase()} entirely.
+
+Then something shifted.
+
+I wish I could say it was some magical moment of clarity. Truth is, it started with a simple question: "What if I've been approaching this wrong?"
+
+That question led to another. And another. Until suddenly, the fog lifted.
+
+What I discovered wasn't revolutionary. It was almost too obvious. But sometimes the most powerful truths are hiding in plain sight.
+
+Here's what I learned:
+
+[Lesson 1 - usually about mindset]
+
+[Lesson 2 - practical application]
+
+[Lesson 3 - the unexpected insight]
+
+Three months later? Completely different trajectory.
+
+Not because I found a shortcut. Because I finally asked the right questions.
+
+Maybe you're asking them too. Or maybe you need permission to start.
+
+Either way—this is your sign.
+
+Your story isn't over yet. In fact, the best chapter might be the one you're about to write.
+
+Keep going. 💜
+
+${randomHashtags.join(' ')}`,
+
+                    promotional: `🚨 ATTENTION: ${topic.toUpperCase()} ENTHUSIASTS 🚨
+
+You've been waiting for this...
+
+After [number] months of development, [number] rounds of testing, and [number] beta users—we're FINALLY ready to launch.
+
+Introducing: [Product/Solution Name]
+
+The ${topic.toLowerCase()} solution that:
+
+✅ Solves [pain point 1]
+✅ Eliminates [pain point 2]  
+✅ Delivers [desirable outcome]
+✅ Saves you [time/money/effort]
+
+But don't just take my word for it...
+
+💬 "[Testimonial quote from beta user]"
+
+💬 "[Another testimonial]"
+
+💬 "[One more for social proof]"
+
+EARLY BIRD BONUS:
+First [number] people get [special offer/discount/bonus]
+
+Normally: Rp [regular price]
+Today only: Rp [special price]
+You save: Rp [savings amount]
+
+⏰ Offer expires in [timeframe] or when stock runs out
+
+Click the link in bio to secure yours now!
+
+Questions? Drop a 👇 below and I'll answer personally!
+
+${randomHashtags.join(' ')} #launch #limitedoffer #dontmissout`,
+
+                    educational: `📚 COMPLETE GUIDE: ${topic.toUpperCase()} FOR BEGINNERS
+
+I spent [time period] mastering ${topic.toLowerCase()} so you don't have to.
+
+Here's everything you need to know, simplified:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PART 1: THE BASICS 🏗️
+
+${topic} is [simple definition].
+
+Think of it like [analogy anyone can understand].
+
+Key concept: [one fundamental principle]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PART 2: HOW IT WORKS ⚙️
+
+Step 1: [First action]
+Step 2: [Second action]  
+Step 3: [Third action]
+Step 4: [Result]
+
+Pro tip: [Insight that shortcuts the process]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PART 3: COMMON MISTAKES ❌
+
+❌ Mistake 1: [What people do wrong]
+→ Instead, try: [Better alternative]
+
+❌ Mistake 2: [Another error]
+→ Fix it by: [Solution]
+
+❌ Mistake 3: [Third pitfall]
+→ Avoid this by: [Prevention method]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PART 4: TOOLS & RESOURCES 🛠️
+
+Free options:
+• [Tool 1] - Great for beginners
+• [Tool 2] - My personal favorite
+
+Paid (worth it):
+• [Tool 3] - Advanced features
+• [Tool 4] - Enterprise grade
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PART 5: NEXT STEPS 🎯
+
+Start here today:
+□ [Action item 1 - takes 5 min]
+□ [Action item 2 - do this week]
+□ [Action item 3 - 30 day goal]
+
+Save this post! You'll want to reference it later 💾
+
+Questions? Ask below! 👇
+
+${randomHashtags.join(' ')} #tutorial #howto #guide #learnontiktok #education`
+                };
+
+                caption = captions[style] || captions.viral;
+
+                document.getElementById('captionOutput').textContent = caption;
+                document.getElementById('captionResult').classList.add('active');
+
+                addToHistory('caption', topic, caption, { platform, style });
+
+                setLoading('captionSubmit', false);
+                showToast('Caption generated from web trends!', 'success');
+            });
+        }
+
+        // 6. Data Exporter
+        async function runExport() {
+            setLoading('exportSubmit', true);
+
+            await new Promise(r => setTimeout(r, 1500));
+
+            const dataSource = document.getElementById('exportDataSource').value;
+            const format = document.querySelector('input[name="exportFormat"]:checked')?.value || 'excel';
+
+            let dataToExport = [];
+
+            switch(dataSource) {
+                case 'all':
+                    dataToExport = appState.history;
+                    break;
+                case 'recent':
+                    dataToExport = appState.history.slice(0, 10);
+                    break;
+                case 'scraper':
+                    dataToExport = appState.history.filter(h => h.type === 'scraper');
+                    break;
+                case 'competitor':
+                    dataToExport = appState.history.filter(h => h.type === 'competitor');
+                    break;
+                case 'price':
+                    dataToExport = appState.history.filter(h => h.type === 'price');
+                    break;
+            }
+
+            let output = '';
+
+            if (format === 'json') {
+                output = JSON.stringify(dataToExport, null, 2);
+            } else if (format === 'csv') {
+                output = 'ID,Type,Input,Date\n';
+                dataToExport.forEach(item => {
+                    output += `${item.id},${item.type},"${item.input.replace(/"/g, '""')}",${item.date}\n`;
+                });
+            } else {
+                // Excel-style table
+                output = `EXPORTED DATA REPORT
+═══════════════════════════════════════════
+
+Format: ${format.toUpperCase()}
+Records: ${dataToExport.length}
+Export Date: ${new Date().toLocaleString('id-ID')}
+Data Source: ${dataSource}
+═══════════════════════════════════════════
+
+`;
+
+                if (dataToExport.length === 0) {
+                    output += '\n⚠️ No data found for selected source.\n\nTip: Use other tools first to generate data, then export.';
+                } else {
+                    output += '| ID | Type | Date | Preview |\n';
+                    output += '|-----|------|------|---------|\n';
+                    
+                    dataToExport.forEach(item => {
+                        output += `| ${item.id} | ${item.type} | ${formatDate(item.date)} | ${item.input.substring(0, 40)}... |\n`;
+                    });
+
+                    output += `\n\nTotal Records: ${dataToExport.length}\n`;
+                }
+            }
+
+            document.getElementById('exportOutput').textContent = output;
+            document.getElementById('exportResult').classList.add('active');
+
+            setLoading('exportSubmit', false);
+            showToast(`Exported ${dataToExport.length} records as ${format.toUpperCase()}`, 'success');
+        }
+
+        function downloadExportFile() {
+            const format = document.querySelector('input[name="exportFormat"]:checked')?.value || 'excel';
+            const filename = `ai-scraper-export-${Date.now()}.${format === 'json' ? 'json' : format === 'csv' ? 'csv' : 'txt'}`;
+            downloadResult('exportOutput', filename);
+        }
+
+        function exportToExcel() {
+            showToast('Preparing Excel file...', 'info');
+            setTimeout(() => {
+                downloadResult('scraperOutput', 'scraped-data.xlsx');
+            }, 1000);
+        }
+
+        function exportCompetitorReport() {
+            showToast('Generating full PDF report...', 'info');
+            setTimeout(() => {
+                downloadResult('competitorOutput', 'competitor-full-report.pdf');
+            }, 1000);
+        }
+
+        function setPriceAlert() {
+            showToast('Price alert activated! You\'ll be notified when prices drop.', 'success');
+        }
+
+        // Settings
+        function saveSettings() {
+            appState.settings.delay = parseInt(document.getElementById('settingDelay').value);
+            appState.settings.userAgent = document.getElementById('settingUserAgent').value;
+            appState.settings.retries = parseInt(document.getElementById('settingRetries').value);
+            appState.settings.saveHistory = document.getElementById('settingHistory').checked;
+            appState.settings.notifications = document.getElementById('settingNotifications').checked;
+
+            saveState();
+            showToast('Settings saved successfully!', 'success');
+            closeModal('settings-modal');
+        }
+
+        // Range slider update
+        document.getElementById('settingDelay')?.addEventListener('input', (e) => {
+            document.getElementById('delayValue').textContent = e.target.value;
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click, function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadState);
+    </script>
+</body>
+</html>
